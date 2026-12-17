@@ -1,0 +1,14 @@
+Order Code,Model,Description,Rating,Brand,List Price,Category
+1SDA066710R1,A1C 125 TMF 80-800 3p F F,MCCB Formula A1C 125 3 Pole 25kA Fixed Front Terminals,"80A, 3P, 25kA",ABB,51800.00,MCCB
+1SDA066707R1,A1N 125 TMF 80-800 3p F F,MCCB Formula A1N 125 3 Pole 25kA Fixed Front Terminals,"80A, 3P, 25kA",ABB,49800.00,MCCB
+1SDA066708R1,A1N 125 TMF 100-1000 3p F F,MCCB Formula A1N 125 3 Pole 25kA Fixed Front Terminals,"100A, 3P, 25kA",ABB,55400.00,MCCB
+1SDA066709R1,A1N 125 TMF 125-1250 3p F F,MCCB Formula A1N 125 3 Pole 25kA Fixed Front Terminals,"125A, 3P, 25kA",ABB,61000.00,MCCB
+1SDA066780R1,A2N 250 TMF 160-1600 3p F F,MCCB Formula A2N 250 3 Pole 36kA Fixed Front Terminals,"160A, 3P, 36kA",ABB,87500.00,MCCB
+1SDA067417R1,XT1N 160 TMD 160-1600 3p F F,MCCB Tmax XT1N 160 3 Pole 36kA Thermal Magnetic Release,"160A, 3P, 36kA",ABB,119500.00,MCCB
+2CDS251001R0164,S201-C16,Miniature Circuit Breaker S200 1 Pole C-Characteristic 6kA,"16A, 1P, 6kA",ABB,3850.00,MCB
+2CDS251001R0204,S201-C20,Miniature Circuit Breaker S200 1 Pole C-Characteristic 6kA,"20A, 1P, 6kA",ABB,3850.00,MCB
+2CDS253001R0324,S203-C32,Miniature Circuit Breaker S200 3 Pole C-Characteristic 6kA,"32A, 3P, 6kA",ABB,15900.00,MCB
+1SCA022532R7570,OT160E03P,Switch Disconnector 3 Pole Base Mounted with Black Handle & Shaft,"160A, 3P",ABB,53500.00,Switch Disconnector
+1SCA105332R1001,OT63F3,Switch Disconnector 3 Pole DIN-rail/Door Mount Front Operated,"63A, 3P",ABB,16800.00,Switch Disconnector
+1SBL177001R1310,AF16-30-10-13,3 Pole Contactor 100-250V AC/DC coil 1NO auxiliary,"16A AC-3, 3P",ABB,15900.00,Contactor
+2CTB803873R1100,OVR T2 3N 40-275 P QS,Surge Protective Device Type 2 Pluggable Cartridge 40kA 3P+N,"40kA, 3P+N",ABB,67000.00,Surge Arrester
