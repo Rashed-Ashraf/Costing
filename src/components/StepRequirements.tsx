@@ -45,7 +45,17 @@ export function StepRequirements({
         method: 'POST',
         body: formData,
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: { success?: boolean; requirements?: ClientRequirement[]; error?: string } = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        throw new Error(
+          res.status === 413
+            ? 'Client BOM file exceeds the 4.5 MB server upload limit.'
+            : `Unexpected server response (${res.status}).`
+        );
+      }
 
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to parse BOM file');

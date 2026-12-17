@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { CatalogItem } from '@/types';
+import { parsePdfCatalogInBrowser } from '@/lib/pdfClientParser';
 import {
   Upload,
   FileText,
@@ -31,7 +32,9 @@ export function StepCatalog({
   onLoadSampleCatalog,
 }: StepCatalogProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadStatusText, setUploadStatusText] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [searchFilter, setSearchFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [currentPage, setCurrentPage] = useState(1);
@@ -48,28 +51,59 @@ export function StepCatalog({
   const [newBrand, setNewBrand] = useState('ABB');
   const [newPrice, setNewPrice] = useState('');
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const processCatalogFile = async (file: File) => {
     setIsUploading(true);
+    setUploadStatusText('Preparing file...');
     setErrorMessage(null);
 
-    const formData = new FormData();
-    formData.append('file', file);
-
     try {
+      // Parse PDF files directly in the browser to bypass Vercel's 4.5 MB request body limit
+      if (file.name.toLowerCase().endsWith('.pdf')) {
+        const result = await parsePdfCatalogInBrowser(file, (curr, total) => {
+          setUploadStatusText(`Extracting PDF page ${curr} of ${total}...`);
+        });
+
+        if (result.items.length > 0) {
+          onUpdateCatalog(result.items, file.name);
+          return;
+        }
+
+        // Fallback to server parser only if small enough (< 4 MB)
+        if (file.size > 4 * 1024 * 1024) {
+          onUpdateCatalog([], file.name);
+          setErrorMessage(
+            result.warnings?.join(' ') ||
+              'No structured product tables were found in this PDF. Try exporting it to CSV/Excel first.'
+          );
+          return;
+        }
+      }
+
+      setUploadStatusText('Uploading & parsing catalog...');
+      const formData = new FormData();
+      formData.append('file', file);
+
       const res = await fetch('/api/parse-catalog', {
         method: 'POST',
         body: formData,
       });
-      const data = await res.json();
+
+      const rawText = await res.text();
+      let data: { success?: boolean; items?: CatalogItem[]; warnings?: string[]; error?: string } = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        if (res.status === 413 || /request entity too large/i.test(rawText)) {
+          throw new Error('File exceeds the 4.5 MB upload limit. Please upload a PDF directly or a smaller CSV/Excel file.');
+        }
+        throw new Error(`Server returned an unexpected response (${res.status}): ${rawText.slice(0, 120)}`);
+      }
 
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to parse catalog');
       }
 
-      onUpdateCatalog(data.items, file.name);
+      onUpdateCatalog(data.items || [], file.name);
       if (data.warnings && data.warnings.length > 0) {
         setErrorMessage(data.warnings.join(' '));
       }
@@ -78,7 +112,23 @@ export function StepCatalog({
       setErrorMessage(msg);
     } finally {
       setIsUploading(false);
+      setUploadStatusText('');
       if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await processCatalogFile(file);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      await processCatalogFile(file);
     }
   };
 
@@ -202,8 +252,14 @@ export function StepCatalog({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div
           onClick={() => fileInputRef.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
           className={`col-span-2 border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
-            isUploading
+            isUploading || isDragging
               ? 'border-blue-400 bg-blue-50/50'
               : 'border-slate-300 hover:border-blue-500 hover:bg-slate-50/70'
           }`}
@@ -225,7 +281,7 @@ export function StepCatalog({
             </div>
             <div>
               <p className="text-sm font-semibold text-slate-800">
-                {isUploading ? 'Parsing Catalog File...' : 'Click or Drag & Drop Catalog File'}
+                {isUploading ? uploadStatusText || 'Parsing Catalog File...' : 'Click or Drag & Drop Catalog File'}
               </p>
               <p className="text-xs text-slate-500 mt-0.5">Supports PDF Price Lists, CSV, Excel (.xlsx), or JSON</p>
             </div>
